@@ -107,20 +107,6 @@ To format the codebase with Black:
 black app.py src/data/*.py src/models/*.py src/utils/*.py tests/test_core.py
 ```
 
-## Screenshots Placeholder
-
-Add screenshots here to showcase:
-
-- User profile page
-- Meal recommendation results
-- Nutrition dashboard visualizations
-
-Example placeholder:
-
-```text
-![NutriAI Dashboard](docs/screenshots/dashboard.png)
-```
-
 ## Future Scope
 
 - Integrate with a real-world recipe or food dataset.
