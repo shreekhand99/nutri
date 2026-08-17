@@ -257,13 +257,79 @@ def render_step_1_profile() -> None:
                 st.rerun()
 
 
-def render_step_2_placeholder() -> None:
-    """Placeholder for Step 2 (coming soon)."""
-    st.title("📊 Step 2: Coming Soon")
-    st.info("Step 2 will calculate your BMI and health metrics.")
+def get_bmi_category_step2(bmi: float) -> str:
+    """Determine BMI category based on BMI value.
     
-    # Display saved profile data for reference
-    st.markdown("### Your Saved Profile")
+    Args:
+        bmi: BMI value as a float.
+    
+    Returns:
+        BMI category as string.
+    """
+    if bmi < 18.5:
+        return "Underweight"
+    elif bmi < 25:
+        return "Normal Weight"
+    elif bmi < 30:
+        return "Overweight"
+    else:
+        return "Obese"
+
+
+def render_step_2_bmi() -> None:
+    """Step 2: Calculate and display BMI with category."""
+    st.title("📊 Your Health Metrics")
+    st.subheader("Step 2 of 5: BMI Analysis")
+    
+    # Get height and weight from session state
+    height_cm = st.session_state.user_data["height_cm"]
+    weight_kg = st.session_state.user_data["weight_kg"]
+    
+    # Calculate BMI using existing function from nutrition module
+    bmi = calculate_bmi(weight_kg, height_cm)
+    
+    # Determine BMI category
+    bmi_category = get_bmi_category_step2(bmi)
+    
+    # Store in session state
+    st.session_state.user_data["bmi"] = bmi
+    st.session_state.user_data["bmi_category"] = bmi_category
+    
+    # Display BMI value and category
+    st.markdown("### Your BMI Results")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.metric("BMI", f"{bmi:.1f}")
+    with col2:
+        st.metric("Category", bmi_category)
+    
+    # Display category information
+    st.markdown(f"### {bmi_category}")
+    
+    # Category-specific guidance
+    if bmi_category == "Underweight":
+        st.info("You are underweight. Consider consulting a healthcare professional about healthy weight gain.")
+    elif bmi_category == "Normal Weight":
+        st.success("You have a healthy weight. Keep up your healthy lifestyle!")
+    elif bmi_category == "Overweight":
+        st.warning("You are overweight. Consider focusing on balanced nutrition and exercise.")
+    else:  # Obese
+        st.warning("You are in the obese category. Consult a healthcare professional for personalized guidance.")
+    
+    # Display BMI category reference table
+    st.markdown("### BMI Category Reference")
+    col1, col2, col3, col4 = st.columns(4)
+    with col1:
+        st.write("**Underweight**\nBMI < 18.5")
+    with col2:
+        st.write("**Normal Weight**\n18.5 ≤ BMI < 25")
+    with col3:
+        st.write("**Overweight**\n25 ≤ BMI < 30")
+    with col4:
+        st.write("**Obese**\nBMI ≥ 30")
+    
+    # Display saved profile data
+    st.markdown("### Your Profile")
     col1, col2 = st.columns(2)
     with col1:
         st.write(f"**Name:** {st.session_state.user_data['name']}")
@@ -273,10 +339,19 @@ def render_step_2_placeholder() -> None:
         st.write(f"**Height:** {st.session_state.user_data['height_cm']} cm")
         st.write(f"**Weight:** {st.session_state.user_data['weight_kg']} kg")
     
-    # Navigation
-    if st.button("← Back to Step 1", use_container_width=True):
-        st.session_state.wizard_step = 1
-        st.rerun()
+    # Navigation buttons
+    st.markdown("---")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        if st.button("← Back to Step 1", use_container_width=True):
+            st.session_state.wizard_step = 1
+            st.rerun()
+    with col2:
+        st.empty()
+    with col3:
+        if st.button("Continue to Step 3 →", use_container_width=True):
+            st.session_state.wizard_step = 3
+            st.rerun()
 
 
 def render_step_3_placeholder() -> None:
@@ -303,7 +378,7 @@ def main() -> None:
     if st.session_state.wizard_step == 1:
         render_step_1_profile()
     elif st.session_state.wizard_step == 2:
-        render_step_2_placeholder()
+        render_step_2_bmi()
     elif st.session_state.wizard_step == 3:
         render_step_3_placeholder()
     elif st.session_state.wizard_step == 4:
