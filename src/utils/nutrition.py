@@ -37,6 +37,41 @@ def calculate_bmi(weight_kg: float, height_cm: float) -> float:
     return round(weight_kg / (height_m**2), 2)
 
 
+def get_bmi_category(bmi: float) -> dict[str, str]:
+    """Classify BMI into health categories.
+
+    Args:
+        bmi: BMI value as a float.
+
+    Returns:
+        Dictionary with 'category', 'color', and 'advice' keys.
+    """
+    if bmi < 18.5:
+        return {
+            "category": "Underweight",
+            "color": "#3498db",
+            "advice": "Consider increasing calorie intake with nutritious foods.",
+        }
+    elif bmi < 25:
+        return {
+            "category": "Normal",
+            "color": "#2ecc71",
+            "advice": "Great! Maintain your current healthy weight.",
+        }
+    elif bmi < 30:
+        return {
+            "category": "Overweight",
+            "color": "#f39c12",
+            "advice": "Focus on balanced diet and regular exercise.",
+        }
+    else:
+        return {
+            "category": "Obese",
+            "color": "#e74c3c",
+            "advice": "Consult a healthcare professional for a personalized plan.",
+        }
+
+
 def calculate_bmr(
     weight_kg: float, height_cm: float, age: int, gender: Gender
 ) -> float:
