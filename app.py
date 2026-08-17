@@ -417,10 +417,93 @@ def render_step_3_diet_preference() -> None:
                 st.rerun()
 
 
-def render_step_4_placeholder() -> None:
-    """Placeholder for Step 4 (coming soon)."""
-    st.title("🍽️ Step 4: Coming Soon")
-    st.info("Step 4 will provide personalized meal recommendations.")
+def render_step_4_recommendations() -> None:
+    """Step 4: Display personalized meal recommendations."""
+    st.title("🍽️ Meal Recommendations")
+    st.subheader("Step 4 of 5: Personalized Meals for You")
+    
+    # Display user profile for context
+    with st.expander("📋 Your Profile", expanded=False):
+        col1, col2 = st.columns(2)
+        with col1:
+            st.write(f"**Name:** {st.session_state.user_data['name']}")
+            st.write(f"**Age:** {st.session_state.user_data['age']}")
+            st.write(f"**Gender:** {st.session_state.user_data['gender']}")
+        with col2:
+            st.write(f"**Height:** {st.session_state.user_data['height_cm']} cm")
+            st.write(f"**Weight:** {st.session_state.user_data['weight_kg']} kg")
+            st.write(f"**BMI:** {st.session_state.user_data['bmi']:.1f} ({st.session_state.user_data['bmi_category']})")
+            st.write(f"**Diet Preference:** {st.session_state.user_data['diet_preference']}")
+    
+    # Load demo dataset
+    dataset = load_demo_dataset()
+    
+    # Build user preferences for recommendation engine
+    # Using user data to create preferences
+    preferences = {
+        "diet_preference": st.session_state.user_data["diet_preference"],
+        "goal": "maintenance",
+        "cuisine": "Any",
+        "calories": 450,  # Base recommendation
+        "protein": st.session_state.user_data["weight_kg"] * 1.8,  # Protein based on weight
+        "budget": 10,
+    }
+    
+    # Get recommendations using existing recommend_meals function
+    recommendations = recommend_meals(dataset, preferences, top_n=6)
+    
+    # Display recommendations
+    st.markdown("### Recommended Meals for You:")
+    
+    if not recommendations:
+        st.info("No meals available matching your preferences.")
+    else:
+        for idx, rec in enumerate(recommendations, start=1):
+            # Create a nice container for each recommendation
+            col1, col2 = st.columns([3, 1])
+            
+            with col1:
+                # Recommendation header with score
+                st.markdown(
+                    f"**{idx}. {rec['title']}** — Match: {rec['recommendation_score']:.0f}%"
+                )
+                
+                # Nutritional information
+                col_a, col_b, col_c, col_d = st.columns(4)
+                with col_a:
+                    st.metric("Calories", f"{rec['calories']} kcal")
+                with col_b:
+                    st.metric("Protein", f"{rec['protein']}g")
+                with col_c:
+                    st.metric("Cuisine", rec["cuisine"])
+                with col_d:
+                    st.metric("Budget", f"${rec['budget']}")
+                
+                # Diet preference and explanation
+                st.write(f"**Diet Type:** {rec['diet_preference']}")
+                st.caption(f"*{rec['explanation']}*")
+                
+            with col2:
+                # Checkmark or selection option
+                if st.checkbox(f"Select #{idx}", key=f"rec_{idx}"):
+                    st.success("✓ Meal selected!")
+            
+            st.markdown("---")
+    
+    # Navigation buttons
+    st.markdown("### Action")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        if st.button("← Back to Step 3", use_container_width=True):
+            st.session_state.wizard_step = 3
+            st.rerun()
+    with col2:
+        st.empty()
+    with col3:
+        if st.button("Save Progress & Continue →", use_container_width=True):
+            # Move to step 5
+            st.session_state.wizard_step = 5
+            st.rerun()
 
 
 def render_step_5_placeholder() -> None:
@@ -439,7 +522,7 @@ def main() -> None:
     elif st.session_state.wizard_step == 3:
         render_step_3_diet_preference()
     elif st.session_state.wizard_step == 4:
-        render_step_4_placeholder()
+        render_step_4_recommendations()
     elif st.session_state.wizard_step == 5:
         render_step_5_placeholder()
 
