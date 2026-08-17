@@ -354,10 +354,67 @@ def render_step_2_bmi() -> None:
             st.rerun()
 
 
-def render_step_3_placeholder() -> None:
-    """Placeholder for Step 3 (coming soon)."""
-    st.title("🥗 Step 3: Coming Soon")
-    st.info("Step 3 will ask about your dietary preferences.")
+def render_step_3_diet_preference() -> None:
+    """Step 3: Select dietary preference."""
+    st.title("🥗 Food Preferences")
+    st.subheader("Step 3 of 5: What Type of Food Do You Prefer?")
+    
+    # Display profile summary for context
+    with st.expander("📋 Your Profile Summary", expanded=False):
+        col1, col2 = st.columns(2)
+        with col1:
+            st.write(f"**Name:** {st.session_state.user_data['name']}")
+            st.write(f"**Age:** {st.session_state.user_data['age']}")
+            st.write(f"**Gender:** {st.session_state.user_data['gender']}")
+        with col2:
+            st.write(f"**Height:** {st.session_state.user_data['height_cm']} cm")
+            st.write(f"**Weight:** {st.session_state.user_data['weight_kg']} kg")
+            st.write(f"**BMI:** {st.session_state.user_data['bmi']:.1f} ({st.session_state.user_data['bmi_category']})")
+    
+    # Food preference selection
+    st.markdown("### Select Your Preference:")
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        if st.button(
+            "🥬 Vegetarian",
+            use_container_width=True,
+            key="vegetarian_btn",
+            help="Choose meals without meat, poultry, or fish"
+        ):
+            st.session_state.user_data["diet_preference"] = "Vegetarian"
+            st.success("Vegetarian preference selected!")
+            st.session_state.diet_selected = True
+    
+    with col2:
+        if st.button(
+            "🍗 Non-Vegetarian",
+            use_container_width=True,
+            key="non_vegetarian_btn",
+            help="Choose meals including meat, poultry, or fish"
+        ):
+            st.session_state.user_data["diet_preference"] = "Non-Vegetarian"
+            st.success("Non-Vegetarian preference selected!")
+            st.session_state.diet_selected = True
+    
+    # Display selected preference and show Get Recommendations button
+    if st.session_state.user_data["diet_preference"]:
+        st.markdown("---")
+        st.write(f"**Selected Preference:** {st.session_state.user_data['diet_preference']}")
+        
+        # Navigation buttons
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            if st.button("← Back to Step 2", use_container_width=True):
+                st.session_state.wizard_step = 2
+                st.rerun()
+        with col2:
+            st.empty()
+        with col3:
+            if st.button("Get Recommendations →", use_container_width=True):
+                st.session_state.wizard_step = 4
+                st.rerun()
 
 
 def render_step_4_placeholder() -> None:
@@ -380,7 +437,7 @@ def main() -> None:
     elif st.session_state.wizard_step == 2:
         render_step_2_bmi()
     elif st.session_state.wizard_step == 3:
-        render_step_3_placeholder()
+        render_step_3_diet_preference()
     elif st.session_state.wizard_step == 4:
         render_step_4_placeholder()
     elif st.session_state.wizard_step == 5:
